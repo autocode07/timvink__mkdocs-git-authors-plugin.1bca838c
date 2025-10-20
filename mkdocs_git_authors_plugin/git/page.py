@@ -13,85 +13,6 @@ class Page(AbstractRepoObject):
     modified by that commit.
     """
 
-    def __init__(self, repo: Repo, path: Path):
-        """
-        Instantiante a Page object
-
-        Args:
-            repo: Reference to the global Repo instance
-            path: Absolute path to the page's Markdown file
-        """
-        super().__init__(repo)
-        self._path = path
-        self._sorted = False
-        self._total_lines = 0
-        self._authors = []
-        try:
-            self._process_git_blame()
-        except GitCommandError:
-            logging.warning(
-                '%s has not been committed yet. Lines are not counted' % path
-            )
-
-    def add_total_lines(self, cnt: int = 1):
-        """
-        Add line(s) to the count of total lines for the page.
-
-        Arg:
-            cnt: number of lines to add. Default: 1
-        """
-        self._total_lines += cnt
-
-    def get_authors(self):
-        """
-        Return a sorted list of authors for the page
-
-        The list is sorted once upon first request.
-        Sorting is done by author name.
-
-        Args:
-
-        Returns:
-            sorted list with Author objects
-        """
-        if not self._sorted:
-            repo = self.repo()
-            self._authors = sorted(
-                self._authors,
-                key=repo._sort_key,
-                reverse=repo.config('sort_reverse')
-            )
-            self._sorted = True
-        return self._authors
-
-    def authors_summary(self):
-        """
-        Summarized list of authors to a HTML string
-        TODO: move to util
-
-        Args:
-        Returns:
-            str: HTML text with authors
-        """
-
-        authors = self.get_authors()
-        authors_summary = []
-        for author in authors:
-            contrib = (
-                ' (%s)' % author.contribution(self.path(), str)
-                if self.repo().config('show_contribution')
-                and len(self.get_authors()) > 1
-                else ''
-            )
-            authors_summary.append(
-                "<a href='mailto:%s'>%s</a>%s" % (
-                    author.email(),
-                    author.name(),
-                    contrib
-                ))
-        authors_summary = ', '.join(authors_summary)
-        return "<span class='git-authors'>%s</span>" % authors_summary
-
     def _process_git_blame(self):
         """
         Execute git blame and parse the results.
@@ -193,16 +114,55 @@ class Page(AbstractRepoObject):
                     self.add_total_lines()
                     self.repo().add_total_lines()
 
-    def path(self):
+    def authors_summary(self):
         """
-        The path to the markdown file.
+        Summarized list of authors to a HTML string
+        TODO: move to util
+
+        Args:
+        Returns:
+            str: HTML text with authors
+        """
+
+        authors = self.get_authors()
+        authors_summary = []
+        for author in authors:
+            contrib = (
+                ' (%s)' % author.contribution(self.path(), str)
+                if self.repo().config('show_contribution')
+                and len(self.get_authors()) > 1
+                else ''
+            )
+            authors_summary.append(
+                "<a href='mailto:%s'>%s</a>%s" % (
+                    author.email(),
+                    author.name(),
+                    contrib
+                ))
+        authors_summary = ', '.join(authors_summary)
+        return "<span class='git-authors'>%s</span>" % authors_summary
+
+    def get_authors(self):
+        """
+        Return a sorted list of authors for the page
+
+        The list is sorted once upon first request.
+        Sorting is done by author name.
 
         Args:
 
         Returns:
-            Absolute path as Path object.
+            sorted list with Author objects
         """
-        return self._path
+        if not self._sorted:
+            repo = self.repo()
+            self._authors = sorted(
+                self._authors,
+                key=repo._sort_key,
+                reverse=repo.config('sort_reverse')
+            )
+            self._sorted = True
+        return self._authors
 
     def total_lines(self):
         """
@@ -214,3 +174,43 @@ class Page(AbstractRepoObject):
             int
         """
         return self._total_lines
+
+    def __init__(self, repo: Repo, path: Path):
+        """
+        Instantiante a Page object
+
+        Args:
+            repo: Reference to the global Repo instance
+            path: Absolute path to the page's Markdown file
+        """
+        super().__init__(repo)
+        self._path = path
+        self._sorted = False
+        self._total_lines = 0
+        self._authors = []
+        try:
+            self._process_git_blame()
+        except GitCommandError:
+            logging.warning(
+                '%s has not been committed yet. Lines are not counted' % path
+            )
+
+    def path(self):
+        """
+        The path to the markdown file.
+
+        Args:
+
+        Returns:
+            Absolute path as Path object.
+        """
+        return self._path
+
+    def add_total_lines(self, cnt: int = 1):
+        """
+        Add line(s) to the count of total lines for the page.
+
+        Arg:
+            cnt: number of lines to add. Default: 1
+        """
+        self._total_lines += cnt
