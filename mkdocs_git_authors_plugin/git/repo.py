@@ -122,8 +122,6 @@ class Repo(object):
         Returns:
             Page object
         """
-        if type(path) == str:
-            path = Path(path)
         if not self._pages.get(path):
             from .page import Page
             self._pages[path] = Page(self, path)
