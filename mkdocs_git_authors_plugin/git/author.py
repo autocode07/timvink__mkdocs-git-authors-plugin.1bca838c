@@ -3,7 +3,7 @@ from .page import Page
 from .commit import Commit
 
 
-class Author(AbstractRepoObject):
+class Author():
     """
     Abstraction of an author in the Git repository.
     """
