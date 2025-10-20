@@ -113,17 +113,6 @@ class Author(AbstractRepoObject):
                 v['lines'] for v in self._pages.values()
             ])
 
-    def name(self):
-        """
-        The author's full name
-
-        Args:
-
-        Returns:
-            The full name as a string.
-        """
-        return self._name
-
     def page(self, path, page=None):
         """
         A dictionary with the author's contribution to a page.
