@@ -22,7 +22,7 @@ class Author(AbstractRepoObject):
         self._email = email
         self._pages = {}
 
-    def add_lines(self, page: Page, commit: Commit, lines: int = 1):
+    def add_lines(self, page: Page, commit: Commit, lines: int=1):
         """
         Add line(s) in a given page/commit to the author's data.
 
@@ -31,14 +31,18 @@ class Author(AbstractRepoObject):
             commit: commit in which the line was edited (=> timestamp)
             lines: number of lines to add. Default: 1
         """
+        # Get the page path to use as key
         path = page.path()
-        entry = self.page(path, page)
-        entry['lines'] += lines
-        current_dt = entry.get('datetime')
-        commit_dt = commit.datetime()
-        if not current_dt or commit_dt > current_dt:
-            entry['datetime'] = commit_dt
-            entry['datetime_str'] = commit.datetime(str)
+    
+        # Ensure we have an entry for this page
+        page_data = self.page(path, page)
+    
+        # Add the lines to the page's line count
+        page_data['lines'] += lines
+    
+        # Update datetime information from the commit
+        page_data['datetime'] = commit.datetime()
+        page_data['datetime_str'] = commit.datetime_str()
 
     def contribution(self, path=None, _type=float):
         """
