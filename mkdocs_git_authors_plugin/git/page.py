@@ -4,7 +4,7 @@ import logging
 from .repo import Repo, AbstractRepoObject
 from .command import GitCommand, GitCommandError
 
-class Page(AbstractRepoObject):
+class Page():
     """
     Results of git blame for a given file.
 
