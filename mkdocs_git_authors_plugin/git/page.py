@@ -65,17 +65,6 @@ class Page(AbstractRepoObject):
         return self._authors
 
     def authors_summary(self):
-        """
-        Summarized list of authors to a HTML string
-        TODO: move to util
-
-        Args:
-        Returns:
-            str: HTML text with authors
-        """
-
-        authors = self.get_authors()
-        authors_summary = []
         for author in authors:
             contrib = (
                 ' (%s)' % author.contribution(self.path(), str)
@@ -89,8 +78,19 @@ class Page(AbstractRepoObject):
                     author.name(),
                     contrib
                 ))
+        """
+        Summarized list of authors to a HTML string
+        TODO: move to util
+
+        Args:
+        Returns:
+            str: HTML text with authors
+        """
+        authors_summary = []
         authors_summary = ', '.join(authors_summary)
         return "<span class='git-authors'>%s</span>" % authors_summary
+
+        authors = self.get_authors()
 
     def _process_git_blame(self):
         """
