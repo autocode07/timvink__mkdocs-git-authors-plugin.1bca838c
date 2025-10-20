@@ -64,26 +64,6 @@ def repo_authors_summary(authors, config: dict):
 <span class='git-authors'>
     <ul>
         """
-    for author in authors:
-        contribution = (
-            ' (%s)' % author.contribution(None, str)
-            if show_contribution
-            else ''
-        )
-        lines = (
-            '%s lines' % author.lines()
-            if show_line_count
-            else ''
-        )
-        result += """
-    <li><a href='mailto:{author_email}'>{author_name}</a>:
-    {lines}{contribution}</li>
-    """.format(
-        author_email=author.email(),
-        author_name=author.name(),
-        lines=lines,
-        contribution=contribution
-    )
     result += """
     </span>
 </ul>
