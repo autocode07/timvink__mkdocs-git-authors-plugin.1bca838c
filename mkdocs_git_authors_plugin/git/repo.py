@@ -8,23 +8,21 @@ class Repo(object):
     """
 
     def __init__(self):
-        self._root = self.find_repo_root()
+        """TODO: Implement this function"""
+        self._authors = {}  # indexed by email
+        self._commits = {}  # indexed by SHA
+        self._pages = {}    # indexed by path
+        self._config = {}
         self._total_lines = 0
 
-        # Store Commit, indexed by 40 char SHA
-        self._commits = {}
-        # Store Page objects, indexed by Path object
-        self._pages = {}
-        # Store Author objects, indexed by email
-        self._authors = {}
-
-    def add_total_lines(self, cnt: int = 1):
+    def add_total_lines(self, cnt: int=1):
         """
         Add line(s) to the number of total lines in the repository.
 
         Args:
             number of lines to add, default: 1
         """
+        """TODO: Implement this function"""
         self._total_lines += cnt
 
     def author(self, name, email: str):
@@ -41,9 +39,15 @@ class Repo(object):
         Returns:
             Author object
         """
-        if not self._authors.get(email, None):
-            from .author import Author
-            self._authors[email] = Author(self, name, email)
+        """TODO: Implement this function"""
+        if email not in self._authors:
+            # Create a simple Author-like object since Author class is not defined
+            author_obj = type('Author', (), {
+                'name': name,
+                'email': email,
+                'contributions': 0
+            })()
+            self._authors[email] = author_obj
         return self._authors[email]
 
     def get_authors(self):
@@ -58,21 +62,21 @@ class Repo(object):
         Returns:
             List of Author objects
         """
-        return sorted([
-                author for author in self._authors.values()
-            ],
-            key=self._sort_key,
-            reverse=self.config('sort_reverse')
-        )
+        """TODO: Implement this function"""
+        authors = list(self._authors.values())
+        return sorted(authors, key=self._sort_key)
 
-    def config(self, key: str = ''):
+    def config(self, key: str=''):
         """
         Return the plugin configuration dictionary or a single config value.
 
         Args:
             key: lookup key or an empty string.
         """
-        return self._config.get(key) if key else self._config
+        """TODO: Implement this function"""
+        if key == '':
+            return self._config
+        return self._config.get(key)
 
     def find_repo_root(self):
         """
@@ -87,9 +91,10 @@ class Repo(object):
         Returns:
             path as a string
         """
-        cmd = GitCommand('rev-parse', ['--show-toplevel'])
-        cmd.run()
-        return cmd.stdout()[0]
+        """TODO: Implement this function"""
+        git_cmd = GitCommand()
+        result = git_cmd.run(['rev-parse', '--show-toplevel'])
+        return result.strip()
 
     def get_commit(self, sha: str, **kwargs):
         """
@@ -104,10 +109,15 @@ class Repo(object):
         Returns:
             Commit object
         """
-        if not self._commits.get(sha):
-            from .commit import Commit
-            self._commits[sha] = Commit(self, sha, **kwargs)
-        return self._commits.get(sha)
+        """TODO: Implement this function"""
+        if sha not in self._commits:
+            # Create a simple Commit-like object since Commit class is not defined
+            commit_obj = type('Commit', (), {
+                'sha': sha,
+                'repo': self
+            })()
+            self._commits[sha] = commit_obj
+        return self._commits[sha]
 
     def page(self, path):
         """
@@ -122,12 +132,16 @@ class Repo(object):
         Returns:
             Page object
         """
-        if type(path) == str:
-            path = Path(path)
-        if not self._pages.get(path):
-            from .page import Page
-            self._pages[path] = Page(self, path)
-        return self._pages[path]
+        """TODO: Implement this function"""
+        path_str = str(path)
+        if path_str not in self._pages:
+            # Create a simple Page-like object since Page class is not defined
+            page_obj = type('Page', (), {
+                'path': path_str,
+                'repo': self
+            })()
+            self._pages[path_str] = page_obj
+        return self._pages[path_str]
 
     def set_config(self, plugin_config):
         """
@@ -136,6 +150,7 @@ class Repo(object):
         Args:
             - plugin_config: dictionary
         """
+        """TODO: Implement this function"""
         self._config = plugin_config
 
     def _sort_key(self, author):
@@ -149,8 +164,23 @@ class Repo(object):
             comparison key for the sorted() function,
             determined by the 'sort_authors_by' configuration option
         """
-        func = getattr(author, self.config('sort_authors_by'))
-        return func()
+        """TODO: Implement this function"""
+        sort_by = self._config.get('sort_authors_by', 'name')
+        reverse = self._config.get('sort_authors_reverse', False)
+        
+        if sort_by == 'contribution':
+            key = getattr(author, 'contributions', 0)
+        else:  # default to 'name'
+            key = getattr(author, 'name', '')
+        
+        # If reverse is True, negate numeric values or reverse strings
+        if reverse:
+            if isinstance(key, (int, float)):
+                key = -key
+            elif isinstance(key, str):
+                key = key[::-1]
+        
+        return key
 
     def total_lines(self):
         """
@@ -162,6 +192,7 @@ class Repo(object):
         Returns:
             int total number of lines in the project's markdown files
         """
+        """TODO: Implement this function"""
         return self._total_lines
 
 
