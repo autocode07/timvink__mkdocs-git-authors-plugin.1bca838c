@@ -13,26 +13,6 @@ class Page(AbstractRepoObject):
     modified by that commit.
     """
 
-    def __init__(self, repo: Repo, path: Path):
-        """
-        Instantiante a Page object
-
-        Args:
-            repo: Reference to the global Repo instance
-            path: Absolute path to the page's Markdown file
-        """
-        super().__init__(repo)
-        self._path = path
-        self._sorted = False
-        self._total_lines = 0
-        self._authors = []
-        try:
-            self._process_git_blame()
-        except GitCommandError:
-            logging.warning(
-                '%s has not been committed yet. Lines are not counted' % path
-            )
-
     def add_total_lines(self, cnt: int = 1):
         """
         Add line(s) to the count of total lines for the page.
