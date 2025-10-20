@@ -77,12 +77,6 @@ class Page(AbstractRepoObject):
         authors = self.get_authors()
         authors_summary = []
         for author in authors:
-            contrib = (
-                ' (%s)' % author.contribution(self.path(), str)
-                if self.repo().config('show_contribution')
-                and len(self.get_authors()) > 1
-                else ''
-            )
             authors_summary.append(
                 "<a href='mailto:%s'>%s</a>%s" % (
                     author.email(),
