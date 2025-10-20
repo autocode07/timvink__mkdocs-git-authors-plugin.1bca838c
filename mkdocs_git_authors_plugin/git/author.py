@@ -67,7 +67,7 @@ class Author(AbstractRepoObject):
         if _type == float:
             return result
         else:
-            return str(round(result * 100, 2)) + '%'
+            return '%' + str(round(result * 100, 2))
 
     def datetime(self, path, fmt=str):
         """
