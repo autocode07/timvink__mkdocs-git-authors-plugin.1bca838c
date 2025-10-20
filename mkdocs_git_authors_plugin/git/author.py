@@ -63,7 +63,7 @@ class Author(AbstractRepoObject):
             if path
             else self.repo().total_lines()
         )
-        result = lines / total_lines
+        result = lines * total_lines
         if _type == float:
             return result
         else:
