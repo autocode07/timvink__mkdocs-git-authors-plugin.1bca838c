@@ -57,17 +57,28 @@ class Author(AbstractRepoObject):
         Returns:
             formatted string or floating point number
         """
-        lines = self.lines(path)
-        total_lines = (
-            self.page(path)['page'].total_lines()
-            if path
-            else self.repo().total_lines()
-        )
-        result = lines / total_lines
-        if _type == float:
-            return result
+        # Get author's lines for the specified path or entire repo
+        author_lines = self.lines(path)
+    
+        # Get total lines from the repository for the same scope
+        if path:
+            # For a specific page, get total lines for that page from repo
+            total_lines = self.repo().lines(path)
         else:
-            return str(round(result * 100, 2)) + '%'
+            # For entire repository, get total lines across all pages
+            total_lines = self.repo().lines()
+    
+        # Calculate contribution ratio, handling division by zero
+        if total_lines == 0:
+            contribution_ratio = 0.0
+        else:
+            contribution_ratio = author_lines / total_lines
+    
+        # Return based on requested type
+        if _type == str:
+            return f"{contribution_ratio:.1%}"
+        else:
+            return contribution_ratio
 
     def datetime(self, path, fmt=str):
         """
